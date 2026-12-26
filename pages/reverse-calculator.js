@@ -50,6 +50,20 @@ export default function ReverseCalculator() {
             return
         }
 
+        if (!totalWeight) {
+            alert("Hey meathead, enter a weight first!")
+            return
+        }
+
+        if (Number(totalWeight) <= barbellWeight) {
+            alert(
+                `Hey meathead, your weight needs to be more than the ${barbellWeight}${
+                    isPounds ? "lb" : "kg"
+                } barbell!`,
+            )
+            return
+        }
+
         if (calculateBtnClicked) {
             setWeight(0)
             // setTotalWeight("")
@@ -57,51 +71,69 @@ export default function ReverseCalculator() {
             setPlatesOnBarbellLeft([])
         }
 
-        setDisplayWeight(totalWeight)
+        const enteredWeight = Number(totalWeight)
 
         // subtract barbell weight
         totalWeight = totalWeight - barbellWeight
 
-        // while loop - iterate through until we run out of weight
-        while (totalWeight > 0) {
-            // plates from data/weightData.js, heaviest first
-            let selectedPlates
+        // plates from data/weightData.js, heaviest first
+        let selectedPlates
 
-            isPounds
-                ? (selectedPlates = [
-                      ...weightData.plates.lbLargePlates,
-                      ...weightData.plates.lbSmallPlates,
-                  ])
-                : (selectedPlates = [
-                      ...weightData.plates.kgLargePlates,
-                      ...weightData.plates.kgSmallPlates,
-                  ])
+        isPounds
+            ? (selectedPlates = [
+                  ...weightData.plates.lbLargePlates,
+                  ...weightData.plates.lbSmallPlates,
+              ])
+            : (selectedPlates = [
+                  ...weightData.plates.kgLargePlates,
+                  ...weightData.plates.kgSmallPlates,
+              ])
 
-            selectedPlates.forEach((plate) => {
-                let plateCount = 0
+        // One pass, heaviest plate first, is enough: after each plate
+        // what's left is less than a pair of it. (The old while loop
+        // never ended when the leftover was smaller than a pair of the
+        // smallest plates, e.g. 45.3 lb on a 45 lb bar.)
+        selectedPlates.forEach((plate) => {
+            let plateCount = 0
 
-                if (totalWeight / plate.weight >= 2) {
-                    // set plateCount and round down
-                    plateCount = Math.floor(totalWeight / plate.weight)
+            if (totalWeight / plate.weight >= 2) {
+                // set plateCount and round down
+                plateCount = Math.floor(totalWeight / plate.weight)
 
-                    // if plateCount is odd we probably dont want that...
-                    if (plateCount % 2 !== 0) {
-                        // odd plateCount - lets get rid of one of them
-                        plateCount = plateCount - 1
-                    }
-
-                    // subtract plateCount from totalWeight
-                    totalWeight = totalWeight - plateCount * plate.weight
+                // if plateCount is odd we probably dont want that...
+                if (plateCount % 2 !== 0) {
+                    // odd plateCount - lets get rid of one of them
+                    plateCount = plateCount - 1
                 }
 
-                // add weights to barbell
-                if (plateCount) {
-                    // addWeight plateCount / 2 number of times (each side)
-                    for (let i = 0; i < plateCount / 2; i++) {
-                        addWeightToBarbell(plate)
-                    }
+                // subtract plateCount from totalWeight
+                totalWeight = totalWeight - plateCount * plate.weight
+            }
+
+            // add weights to barbell
+            if (plateCount) {
+                // addWeight plateCount / 2 number of times (each side)
+                for (let i = 0; i < plateCount / 2; i++) {
+                    addWeightToBarbell(plate)
                 }
-            })
+            }
+        })
+
+        // weight actually on the bar, rounded to hide floating point noise
+        const loadedWeight =
+            Math.round((enteredWeight - totalWeight) * 100) / 100
+
+        setDisplayWeight(loadedWeight)
+
+        // the entered weight can't be made exactly with pairs of plates
+        if (loadedWeight !== enteredWeight) {
+            alert(
+                `Hey meathead, ${enteredWeight}${
+                    isPounds ? "lb" : "kg"
+                } can't be loaded exactly. The closest is ${loadedWeight}${
+                    isPounds ? "lb" : "kg"
+                }.`,
+            )
         }
 
         // ios centers the page when you tap on an input so scroll back up to the top of the page
@@ -262,7 +294,7 @@ export default function ReverseCalculator() {
                                                       weightNum={barbellWeight}
                                                       onPress={() => {
                                                           addBarbellWeight(
-                                                              barbellWeight
+                                                              barbellWeight,
                                                           )
                                                       }}
                                                       disableBarbell={barbell}
@@ -271,7 +303,7 @@ export default function ReverseCalculator() {
                                                       key={index}
                                                       unit={"lb"}
                                                   />
-                                              )
+                                              ),
                                           )
                                         : weightData.barbells.kgBarbells.map(
                                               (barbellWeight, index) => (
@@ -279,7 +311,7 @@ export default function ReverseCalculator() {
                                                       weightNum={barbellWeight}
                                                       onPress={() => {
                                                           addBarbellWeight(
-                                                              barbellWeight
+                                                              barbellWeight,
                                                           )
                                                       }}
                                                       disableBarbell={barbell}
@@ -288,7 +320,7 @@ export default function ReverseCalculator() {
                                                       key={index}
                                                       unit={"kg"}
                                                   />
-                                              )
+                                              ),
                                           )}
                                 </div>
                             </div>
