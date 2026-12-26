@@ -52,21 +52,22 @@ export default function ReverseCalculator() {
         setTotalWeight(e.target.value) // updates state with current value of input
     }
 
-    // fromSlider: moving the percent slider recalculates as you drag, so
-    // it skips the alerts and the scroll to the top. percentValue is passed
-    // in because the slider's new value isn't in state yet.
+    // auto: the % button and the slider recalculate on their own, so they
+    // skip the alerts and the scroll to the top. percentValue and
+    // percentMode are passed in because their new values aren't in state yet.
     const reverseCalculateBarbellWeights = (
         totalWeight,
         percentValue = percent,
-        fromSlider = false,
+        auto = false,
+        percentMode = showPercent,
     ) => {
         if (!barbell) {
-            if (!fromSlider) alert("Hey meathead, select a barbell first!")
+            if (!auto) alert("Hey meathead, select a barbell first!")
             return
         }
 
         if (!totalWeight) {
-            if (!fromSlider) alert("Hey meathead, enter a weight first!")
+            if (!auto) alert("Hey meathead, enter a weight first!")
             return
         }
 
@@ -86,7 +87,7 @@ export default function ReverseCalculator() {
         // in percentage mode, load that percent of the entered weight,
         // rounded to the closest weight the plates can make: a pair of the
         // smallest plate (0.5 lb or 1 kg) at a time on top of the bar
-        if (showPercent) {
+        if (percentMode) {
             const step = 2 * Math.min(...selectedPlates.map((p) => p.weight))
             const exactWeight = (Number(totalWeight) * percentValue) / 100
             const percentWeight =
@@ -98,7 +99,7 @@ export default function ReverseCalculator() {
                 ) / 100
 
             if (percentWeight <= barbellWeight) {
-                if (fromSlider) return
+                if (auto) return
                 alert(
                     `Hey meathead, ${percentValue}% of ${totalWeight}${unit} is ${percentWeight}${unit}, which isn't more than the ${barbellWeight}${unit} barbell!`,
                 )
@@ -109,6 +110,7 @@ export default function ReverseCalculator() {
             totalWeight = percentWeight
         } else {
             if (Number(totalWeight) <= barbellWeight) {
+                if (auto) return
                 alert(
                     `Hey meathead, your weight needs to be more than the ${barbellWeight}${unit} barbell!`,
                 )
@@ -151,8 +153,9 @@ export default function ReverseCalculator() {
 
                 // subtract plateCount from totalWeight
                 totalWeight =
-                    Math.round((totalWeight - plateCount * plate.weight) * 100) /
-                    100
+                    Math.round(
+                        (totalWeight - plateCount * plate.weight) * 100,
+                    ) / 100
             }
 
             // add weights to barbell
@@ -172,7 +175,7 @@ export default function ReverseCalculator() {
 
         // the entered weight can't be made exactly with pairs of plates.
         // (In percentage mode the note under the total explains the number.)
-        if (loadedWeight !== enteredWeight && !showPercent) {
+        if (loadedWeight !== enteredWeight && !percentMode && !auto) {
             alert(
                 `Hey meathead, ${enteredWeight}${
                     isPounds ? "lb" : "kg"
@@ -183,7 +186,7 @@ export default function ReverseCalculator() {
         }
 
         // ios centers the page when you tap on an input so scroll back up to the top of the page
-        if (!fromSlider) {
+        if (!auto) {
             window.scrollTo({
                 top: 0,
                 behavior: "smooth", // This makes the scroll smooth
@@ -231,6 +234,14 @@ export default function ReverseCalculator() {
         setBarbell(false)
         setPlatesOnBarbellRight([])
         setPlatesOnBarbellLeft([])
+    }
+
+    // % button: show or hide the slider, and recalculate straight away
+    // (if a barbell and weight are set) at the percent, or at full weight
+    const togglePercent = () => {
+        const percentMode = !showPercent
+        setShowPercent(percentMode)
+        reverseCalculateBarbellWeights(totalWeight, percent, true, percentMode)
     }
 
     const switchUnits = (boolean) => {
@@ -401,7 +412,7 @@ export default function ReverseCalculator() {
                                     aria-label="Percentage"
                                     aria-pressed={showPercent}
                                     aria-controls="percent-slider"
-                                    onClick={() => setShowPercent(!showPercent)}
+                                    onClick={togglePercent}
                                 >
                                     %
                                 </button>
@@ -430,7 +441,7 @@ export default function ReverseCalculator() {
                                     type="range"
                                     min="40"
                                     max="100"
-                                    step="5"
+                                    step="1"
                                     value={percent}
                                     onChange={(e) => {
                                         const value = Number(e.target.value)
