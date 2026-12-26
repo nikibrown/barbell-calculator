@@ -43,6 +43,8 @@ export default function Footer({ link }) {
 
     return (
         <footer className="site-footer">
+            {showInfo && <div className="info-overlay" aria-hidden="true" />}
+
             {showInfo && (
                 <div
                     className="info-dialog"

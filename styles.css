@@ -12,6 +12,7 @@
     --bg: #d9dbde; /* page */
     --surface: #c3c7cc; /* header, footer, toggle tracks */
     --panel: #ffffff; /* about popup */
+    --overlay: rgba(22, 24, 26, 0.45); /* behind the about popup */
     --text: #16181a;
     --focus: #16181a;
 
@@ -36,6 +37,7 @@
     --bg: #22323d;
     --surface: #172530;
     --panel: #2c3f4c;
+    --overlay: rgba(8, 14, 18, 0.65);
     --text: #f2efe9;
     --focus: #f2efe9;
     --active: #5e7686;
@@ -51,6 +53,7 @@
         --bg: #22323d;
         --surface: #172530;
         --panel: #2c3f4c;
+    --overlay: rgba(8, 14, 18, 0.65);
         --text: #f2efe9;
         --focus: #f2efe9;
         --active: #5e7686;
@@ -668,6 +671,21 @@ main {
 }
 
 /* ---------- About popup ---------- */
+
+/* Dims the page behind the popup. Tapping it closes the popup. */
+.info-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    background: var(--overlay);
+    animation: overlay-in 0.15s ease-out;
+}
+
+@keyframes overlay-in {
+    from {
+        opacity: 0;
+    }
+}
 
 .info-dialog {
     position: absolute;
