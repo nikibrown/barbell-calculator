@@ -45,6 +45,11 @@ export default function ReverseCalculator() {
     }
 
     const reverseCalculateBarbellWeights = (totalWeight) => {
+        if (!barbell) {
+            alert("Hey meathead, select a barbell first!")
+            return
+        }
+
         if (calculateBtnClicked) {
             setWeight(0)
             // setTotalWeight("")

@@ -11,10 +11,13 @@ export default function LargePlate({
     weightNum,
     plateSize,
     unit,
+    barbellSelected,
 }) {
     const [plateCount, setPlateCount] = useState(0)
 
     const handleUpdatePlatecount = () => {
+        // plates aren't added until a barbell is selected, so don't count them
+        if (!barbellSelected) return
         setPlateCount(plateCount + 2)
     }
 

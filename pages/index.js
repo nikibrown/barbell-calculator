@@ -39,6 +39,10 @@ export default function Calculator() {
 
     // functions
     const addWeight = (plate) => {
+        if (!barbell) {
+            alert("Hey meathead, select a barbell first!")
+            return
+        }
         setWeight(weight + plate.weight * 2)
         // adds the clicked weightPlate to the end of the platesOnBarbell array
         setPlatesOnBarbellRight((existingPlates) => [
@@ -262,6 +266,7 @@ export default function Calculator() {
                                               plateColor={plate.color}
                                               weightNum={plate.weight}
                                               onPress={() => addWeight(plate)}
+                                              barbellSelected={barbell}
                                               reset={reset}
                                               setReset={setReset}
                                               undo={undo}
@@ -280,6 +285,7 @@ export default function Calculator() {
                                               plateColor={plate.color}
                                               weightNum={plate.weight}
                                               onPress={() => addWeight(plate)}
+                                              barbellSelected={barbell}
                                               reset={reset}
                                               setReset={setReset}
                                               undo={undo}
@@ -302,6 +308,7 @@ export default function Calculator() {
                                               plateColor={plate.color}
                                               weightNum={plate.weight}
                                               onPress={() => addWeight(plate)}
+                                              barbellSelected={barbell}
                                               reset={reset}
                                               setReset={setReset}
                                               undo={undo}
@@ -320,6 +327,7 @@ export default function Calculator() {
                                               plateColor={plate.color}
                                               weightNum={plate.weight}
                                               onPress={() => addWeight(plate)}
+                                              barbellSelected={barbell}
                                               reset={reset}
                                               setReset={setReset}
                                               undo={undo}
