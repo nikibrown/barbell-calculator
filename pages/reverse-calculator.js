@@ -39,29 +39,83 @@ export default function ReverseCalculator() {
     // set kg or lb
     const [isPounds, setIsPounds] = useState(true)
 
+    // percentage mode: the % button shows a slider, and Calculate Plates
+    // loads that percent of the entered weight
+    const [showPercent, setShowPercent] = useState(false)
+    const [percent, setPercent] = useState(80)
+
+    // shown under the total after a percentage calculation, e.g. "80% of 237 lb"
+    const [percentNote, setPercentNote] = useState("")
+
     // functions
     const handleWeightInputChange = (e) => {
         setTotalWeight(e.target.value) // updates state with current value of input
     }
 
-    const reverseCalculateBarbellWeights = (totalWeight) => {
+    // fromSlider: moving the percent slider recalculates as you drag, so
+    // it skips the alerts and the scroll to the top. percentValue is passed
+    // in because the slider's new value isn't in state yet.
+    const reverseCalculateBarbellWeights = (
+        totalWeight,
+        percentValue = percent,
+        fromSlider = false,
+    ) => {
         if (!barbell) {
-            alert("Hey meathead, select a barbell first!")
+            if (!fromSlider) alert("Hey meathead, select a barbell first!")
             return
         }
 
         if (!totalWeight) {
-            alert("Hey meathead, enter a weight first!")
+            if (!fromSlider) alert("Hey meathead, enter a weight first!")
             return
         }
 
-        if (Number(totalWeight) <= barbellWeight) {
-            alert(
-                `Hey meathead, your weight needs to be more than the ${barbellWeight}${
-                    isPounds ? "lb" : "kg"
-                } barbell!`,
-            )
-            return
+        const unit = isPounds ? "lb" : "kg"
+
+        // plates from data/weightData.js, heaviest first
+        const selectedPlates = isPounds
+            ? [
+                  ...weightData.plates.lbLargePlates,
+                  ...weightData.plates.lbSmallPlates,
+              ]
+            : [
+                  ...weightData.plates.kgLargePlates,
+                  ...weightData.plates.kgSmallPlates,
+              ]
+
+        // in percentage mode, load that percent of the entered weight,
+        // rounded to the closest weight the plates can make: a pair of the
+        // smallest plate (0.5 lb or 1 kg) at a time on top of the bar
+        if (showPercent) {
+            const step = 2 * Math.min(...selectedPlates.map((p) => p.weight))
+            const exactWeight = (Number(totalWeight) * percentValue) / 100
+            const percentWeight =
+                Math.round(
+                    (barbellWeight +
+                        Math.round((exactWeight - barbellWeight) / step) *
+                            step) *
+                        100,
+                ) / 100
+
+            if (percentWeight <= barbellWeight) {
+                if (fromSlider) return
+                alert(
+                    `Hey meathead, ${percentValue}% of ${totalWeight}${unit} is ${percentWeight}${unit}, which isn't more than the ${barbellWeight}${unit} barbell!`,
+                )
+                return
+            }
+
+            setPercentNote(`${percentValue}% of ${totalWeight} ${unit}`)
+            totalWeight = percentWeight
+        } else {
+            if (Number(totalWeight) <= barbellWeight) {
+                alert(
+                    `Hey meathead, your weight needs to be more than the ${barbellWeight}${unit} barbell!`,
+                )
+                return
+            }
+
+            setPercentNote("")
         }
 
         if (calculateBtnClicked) {
@@ -73,21 +127,10 @@ export default function ReverseCalculator() {
 
         const enteredWeight = Number(totalWeight)
 
-        // subtract barbell weight
-        totalWeight = totalWeight - barbellWeight
-
-        // plates from data/weightData.js, heaviest first
-        let selectedPlates
-
-        isPounds
-            ? (selectedPlates = [
-                  ...weightData.plates.lbLargePlates,
-                  ...weightData.plates.lbSmallPlates,
-              ])
-            : (selectedPlates = [
-                  ...weightData.plates.kgLargePlates,
-                  ...weightData.plates.kgSmallPlates,
-              ])
+        // subtract barbell weight. Rounding to 2 decimals here and below
+        // stops floating point noise (32.8 - 6.8 = 25.999999999999996)
+        // from dropping a plate.
+        totalWeight = Math.round((totalWeight - barbellWeight) * 100) / 100
 
         // One pass, heaviest plate first, is enough: after each plate
         // what's left is less than a pair of it. (The old while loop
@@ -107,7 +150,9 @@ export default function ReverseCalculator() {
                 }
 
                 // subtract plateCount from totalWeight
-                totalWeight = totalWeight - plateCount * plate.weight
+                totalWeight =
+                    Math.round((totalWeight - plateCount * plate.weight) * 100) /
+                    100
             }
 
             // add weights to barbell
@@ -125,8 +170,9 @@ export default function ReverseCalculator() {
 
         setDisplayWeight(loadedWeight)
 
-        // the entered weight can't be made exactly with pairs of plates
-        if (loadedWeight !== enteredWeight) {
+        // the entered weight can't be made exactly with pairs of plates.
+        // (In percentage mode the note under the total explains the number.)
+        if (loadedWeight !== enteredWeight && !showPercent) {
             alert(
                 `Hey meathead, ${enteredWeight}${
                     isPounds ? "lb" : "kg"
@@ -137,10 +183,12 @@ export default function ReverseCalculator() {
         }
 
         // ios centers the page when you tap on an input so scroll back up to the top of the page
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth", // This makes the scroll smooth
-        })
+        if (!fromSlider) {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth", // This makes the scroll smooth
+            })
+        }
 
         // setCalculateBtnClicked after this runs for the first time. Then we clear the barbell before we calculate additional times
         setCalculateBtnClicked(true)
@@ -179,6 +227,7 @@ export default function ReverseCalculator() {
         setWeight(0)
         setTotalWeight("")
         setDisplayWeight("")
+        setPercentNote("")
         setBarbell(false)
         setPlatesOnBarbellRight([])
         setPlatesOnBarbellLeft([])
@@ -204,6 +253,9 @@ export default function ReverseCalculator() {
                             {displayWeight ? <>{displayWeight}</> : <>&nbsp;</>}
                             <small>{isPounds ? "lb" : "kg"}</small>
                         </span>
+                        {percentNote && (
+                            <span className="percent-note">{percentNote}</span>
+                        )}
                     </h2>
                     <section className="plates-on-barbell-section">
                         <div
@@ -330,19 +382,80 @@ export default function ReverseCalculator() {
                             <label className="label" htmlFor="weight-input">
                                 Enter Weight
                             </label>
-                            <div className="field">
-                                <input
-                                    id="weight-input"
-                                    type="number"
-                                    onChange={handleWeightInputChange}
-                                    value={totalWeight}
-                                    inputMode="decimal"
-                                />
-                                <span className="field__unit">
-                                    {isPounds ? "lb" : "kg"}
-                                </span>
+                            <div className="weight-row">
+                                <div className="field">
+                                    <input
+                                        id="weight-input"
+                                        type="number"
+                                        onChange={handleWeightInputChange}
+                                        value={totalWeight}
+                                        inputMode="decimal"
+                                    />
+                                    <span className="field__unit">
+                                        {isPounds ? "lb" : "kg"}
+                                    </span>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="percent-toggle"
+                                    aria-label="Percentage"
+                                    aria-pressed={showPercent}
+                                    aria-controls="percent-slider"
+                                    onClick={() => setShowPercent(!showPercent)}
+                                >
+                                    %
+                                </button>
                             </div>
                         </div>
+
+                        {showPercent && (
+                            <div className="percent-slider" id="percent-slider">
+                                <div className="percent-slider__head">
+                                    <label
+                                        className="label"
+                                        htmlFor="percent-input"
+                                    >
+                                        Percent
+                                    </label>
+                                    <span
+                                        className="percent-slider__value"
+                                        aria-hidden="true"
+                                    >
+                                        {percent}
+                                        <small>%</small>
+                                    </span>
+                                </div>
+                                <input
+                                    id="percent-input"
+                                    type="range"
+                                    min="40"
+                                    max="100"
+                                    step="5"
+                                    value={percent}
+                                    onChange={(e) => {
+                                        const value = Number(e.target.value)
+                                        setPercent(value)
+                                        reverseCalculateBarbellWeights(
+                                            totalWeight,
+                                            value,
+                                            true,
+                                        )
+                                    }}
+                                    aria-valuetext={`${percent} percent`}
+                                    style={{
+                                        "--fill": `${((percent - 40) / 60) * 100}%`,
+                                    }}
+                                />
+                                <div
+                                    className="percent-slider__ticks"
+                                    aria-hidden="true"
+                                >
+                                    <span>40%</span>
+                                    <span>70%</span>
+                                    <span>100%</span>
+                                </div>
+                            </div>
+                        )}
 
                         <input
                             className="button button--block"
