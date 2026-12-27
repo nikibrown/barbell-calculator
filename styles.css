@@ -591,7 +591,31 @@ main {
     color: var(--active-text);
 }
 
-/* Percent slider, shown when the % button is on */
+/* Percent slider, shown when the % button is on.
+   It always keeps its space, so turning it on or off moves nothing else
+   on the screen: it only fades and slides down a little into place.
+   visibility keeps it out of the tab order and away from screen readers
+   while it's off, and waits for the fade out to finish. */
+.percent-slider {
+    opacity: 0;
+    transform: translateY(-8px);
+    visibility: hidden;
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        visibility 0s linear 0.2s;
+}
+
+.percent-slider[data-open="true"] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+        opacity 0.25s ease-out,
+        transform 0.25s ease-out,
+        visibility 0s;
+}
+
 .percent-slider__head {
     display: flex;
     align-items: baseline;

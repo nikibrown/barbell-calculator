@@ -419,8 +419,12 @@ export default function ReverseCalculator() {
                             </div>
                         </div>
 
-                        {showPercent && (
-                            <div className="percent-slider" id="percent-slider">
+                        {/* always rendered and keeps its space, so CSS can fade it in and out */}
+                        <div
+                            className="percent-slider"
+                            id="percent-slider"
+                            data-open={showPercent}
+                        >
                                 <div className="percent-slider__head">
                                     <label
                                         className="label"
@@ -465,8 +469,7 @@ export default function ReverseCalculator() {
                                     <span>70%</span>
                                     <span>100%</span>
                                 </div>
-                            </div>
-                        )}
+                        </div>
 
                         <input
                             className="button button--block"
