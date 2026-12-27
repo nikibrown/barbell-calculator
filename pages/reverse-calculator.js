@@ -223,6 +223,8 @@ export default function ReverseCalculator() {
         setWeight(weight + barbellWeight)
         setBarbell(true)
         setBarbellWeight(barbellWeight)
+        // show the empty bar's weight at the top until plates are calculated
+        setDisplayWeight(barbellWeight)
     }
 
     const resetEverything = () => {
@@ -241,6 +243,9 @@ export default function ReverseCalculator() {
     const togglePercent = () => {
         const percentMode = !showPercent
         setShowPercent(percentMode)
+        // drop the "80% of …" note right away: if the weight was cleared,
+        // the recalculation below stops early and wouldn't clear it
+        if (!percentMode) setPercentNote("")
         reverseCalculateBarbellWeights(totalWeight, percent, true, percentMode)
     }
 
@@ -412,6 +417,11 @@ export default function ReverseCalculator() {
                                     aria-label="Percentage"
                                     aria-pressed={showPercent}
                                     aria-controls="percent-slider"
+                                    // can't turn % on until a barbell is picked and a
+                                    // weight entered; turning it off always works
+                                    disabled={
+                                        !showPercent && !(barbell && totalWeight)
+                                    }
                                     onClick={togglePercent}
                                 >
                                     %

@@ -591,6 +591,12 @@ main {
     color: var(--active-text);
 }
 
+/* off until a barbell is picked and a weight entered */
+.percent-toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
 /* Percent slider, shown when the % button is on.
    It always keeps its space, so turning it on or off moves nothing else
    on the screen: it only fades and slides down a little into place.
