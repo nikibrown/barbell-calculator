@@ -7,17 +7,18 @@ import UndoButton from "./UndoButton"
 import Link from "next/link"
 
 const BannerWrapper = styled.section`
-    background-color: ${designTokens.colors.green};
-    color: ${designTokens.colors.white};
+    background-color: ${designTokens.colors.yellow};
+    color: ${designTokens.colors.black};
     padding: 5px 0px;
 
     a {
-        color: ${designTokens.colors.white};
+        color: ${designTokens.colors.black};
         text-decoration: none;
     }
 
     span {
-        background-color: ${designTokens.colors.black};
+        background-color: ${designTokens.colors.blue};
+        color: ${designTokens.colors.white};
         padding: 5px;
         display: inline-block;
         margin-right: 5px;
@@ -75,11 +76,11 @@ export default function Header({ undoLastPlate, resetEverything }) {
             <BannerWrapper>
                 <p>
                     <Link
-                        href="https://nikibrown.link/bc-new"
+                        href="https://next-barbell-calculator-git-barbell-f640b2-nikibrowns-projects.vercel.app/reverse-calculator"
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        <span>New</span> Preview Barbell Calculator 2.0 &rarr;
+                        <span>New</span> 👀 BC 2.0 Reverse % Calculator &rarr;
                     </Link>
                 </p>
             </BannerWrapper>

@@ -123,21 +123,6 @@ export default function Footer() {
                             />
                         </a>
                     </p>
-
-                    <p>
-                        <small>
-                            {" "}
-                            Take a peek at my code on{" "}
-                            <a
-                                href="https://github.com/nikibrown/next-barbell-calculator"
-                                target="_blank"
-                                aria-label="View the code for this app on github"
-                            >
-                                github
-                            </a>
-                            .
-                        </small>
-                    </p>
                 </InfoDialog>
             )}
             <Container>
