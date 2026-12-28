@@ -129,7 +129,9 @@ label:hover {
    fits on a phone: smallest at 550px tall, full size from 800px up.
    Shorter than that (e.g. landscape), the page scrolls. */
 :root {
-    --extra-height: calc(100dvh - 550px);
+    /* the feedback banner takes this much off the top */
+    --banner-height: 32px;
+    --extra-height: calc(100dvh - 550px - var(--banner-height));
     --bar-height: clamp(60px, calc(60px + var(--extra-height) * 0.168), 102px);
 }
 
@@ -902,6 +904,124 @@ main {
 
 .info-dialog a:not(.button) {
     font-weight: 600;
+}
+
+/* ---------- Feedback banner (top of the page) ---------- */
+
+.feedback-banner {
+    position: relative;
+    background: var(--plate-yellow);
+    overflow: visible;
+}
+
+.feedback-banner__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: var(--banner-height);
+    padding: 0 16px;
+    border: 0;
+    background: transparent;
+    color: #16181a;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    animation: banner-in 0.3s ease-out 0.4s backwards;
+}
+
+.feedback-banner__button:focus-visible {
+    outline-color: #16181a;
+    outline-offset: -4px;
+}
+
+@keyframes banner-in {
+    from {
+        opacity: 0;
+        transform: translateY(-100%);
+    }
+}
+
+/* The feedback popup opens below the banner instead of above the footer. */
+.info-dialog--top {
+    top: calc(100% + 12px);
+    bottom: auto;
+}
+
+/* ---------- Feedback form (inside the popup) ---------- */
+
+.feedback-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: left;
+}
+
+.feedback-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.feedback-form__field input,
+.feedback-form__field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--surface);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    /* 16px+ stops iOS zooming in on focus */
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+/* White placeholder on the dark fields. Light mode's fields are pale
+   gray, so white wouldn't show there; it keeps a dimmed text color. */
+.feedback-form__field input::placeholder,
+.feedback-form__field textarea::placeholder {
+    color: var(--text);
+    opacity: 0.55;
+}
+
+:root[data-theme="dark"] .feedback-form__field input::placeholder,
+:root[data-theme="dark"] .feedback-form__field textarea::placeholder {
+    color: #ffffff;
+    opacity: 0.7;
+}
+
+.feedback-form__field textarea {
+    resize: vertical;
+    min-height: 96px;
+}
+
+.feedback-form__field input:focus-visible,
+.feedback-form__field textarea:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+}
+
+.feedback-form__error {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--plate-red);
+}
+
+:root[data-theme="dark"] .feedback-form__error {
+    color: #ff8a7a;
+}
+
+.feedback-form__submit {
+    width: 100%;
+}
+
+.feedback-form__submit:disabled {
+    cursor: progress;
+    opacity: 0.6;
 }
 
 /* Added briefly by the footer theme toggle so light/dark fades. */
