@@ -76,11 +76,12 @@ export default function Header({ undoLastPlate, resetEverything }) {
             <BannerWrapper>
                 <p>
                     <Link
-                        href="https://next-barbell-calculator-git-barbell-f640b2-nikibrowns-projects.vercel.app/reverse-calculator"
+                        href="https://next-barbell-calculator-git-barbell-f640b2-nikibrowns-projects.vercel.app"
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        <span>New</span> 👀 BC 2.0 Reverse % Calculator &rarr;
+                        <span>New</span> New Barbell Calculator 2.0 Updates!
+                        &rarr;
                     </Link>
                 </p>
             </BannerWrapper>
