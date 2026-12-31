@@ -47,6 +47,8 @@ export default function Calculator() {
     // only the plates the user has
     const available = (plates) =>
         plates.filter((plate) => !removedPlates[units].includes(plate.weight))
+    // true when some plates for this unit were removed in Settings
+    const hasLimitedPlates = removedPlates[units].length > 0
 
     // the preferred barbell from Settings goes straight on the bar
     const selectPreferredBarbell = (unit) => {
@@ -293,7 +295,11 @@ export default function Calculator() {
                     </Container>
                 </section>
 
-                <section className="plates-section">
+                <section
+                    className={`plates-section ${
+                        hasLimitedPlates ? "plates-section--limited" : ""
+                    }`}
+                >
                     <Container>
                         <h2 className="label">Plates</h2>
                         <div className="large-plates">

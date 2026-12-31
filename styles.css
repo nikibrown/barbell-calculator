@@ -526,6 +526,12 @@ main {
     margin-top: clamp(8px, calc(8px + var(--extra-height) * 0.016), 12px);
 }
 
+/* make the large and small plates auto fit into a row when the selection is limited */
+.plates-section--limited .large-plates,
+.plates-section--limited .small-plates {
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+}
+
 .plate-wrapper {
     display: block;
     min-width: 0;
