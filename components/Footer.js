@@ -1,10 +1,7 @@
-import { useState, useEffect, useRef } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { useClickAway } from "@uidotdev/usehooks"
-import { CloseIcon, CoffeeIcon, HelpIcon, MoonIcon, SunIcon } from "./Icons"
-
-const getTheme = () =>
-    document.documentElement.dataset.theme === "dark" ? "dark" : "light"
+import { CloseIcon, CoffeeIcon, HelpIcon, SettingsIcon } from "./Icons"
 
 export default function Footer({ link }) {
     const [showInfo, setShowInfo] = useState(false)
@@ -12,34 +9,6 @@ export default function Footer({ link }) {
     const ref = useClickAway(() => {
         setShowInfo(false)
     })
-
-    // Light / dark mode. The starting theme is set in _document.js
-    // (saved choice, or the device setting) before the page paints.
-    const [theme, setTheme] = useState(null)
-    const themeTimer = useRef(null)
-
-    useEffect(() => {
-        setTheme(getTheme())
-        return () => clearTimeout(themeTimer.current)
-    }, [])
-
-    const toggleTheme = () => {
-        const nextTheme = getTheme() === "dark" ? "light" : "dark"
-        const root = document.documentElement
-
-        // Fade the colors only while switching (see .theme-transition).
-        root.classList.add("theme-transition")
-        clearTimeout(themeTimer.current)
-        themeTimer.current = setTimeout(() => {
-            root.classList.remove("theme-transition")
-        }, 250)
-
-        root.dataset.theme = nextTheme
-        try {
-            localStorage.setItem("theme", nextTheme)
-        } catch (e) {}
-        setTheme(nextTheme)
-    }
 
     return (
         <footer className="site-footer">
@@ -94,23 +63,13 @@ export default function Footer({ link }) {
                 </Link>
 
                 <div className="site-footer__actions">
-                    <button
-                        type="button"
-                        className="icon-button theme-toggle"
-                        aria-label={
-                            theme === "dark"
-                                ? "Switch to light mode"
-                                : "Switch to dark mode"
-                        }
-                        onClick={toggleTheme}
+                    <Link
+                        href="/settings"
+                        className="icon-button"
+                        aria-label="Settings"
                     >
-                        <span className="theme-toggle__moon">
-                            <MoonIcon />
-                        </span>
-                        <span className="theme-toggle__sun">
-                            <SunIcon />
-                        </span>
-                    </button>
+                        <SettingsIcon />
+                    </Link>
 
                     <button
                         type="button"

@@ -5,7 +5,7 @@ import Document, { Html, Head, Main, NextScript } from "next/document"
 const themeScript = `
 (function () {
     try {
-        var theme = localStorage.getItem("theme");
+        let theme = localStorage.getItem("theme");
         if (theme !== "light" && theme !== "dark") {
             theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }

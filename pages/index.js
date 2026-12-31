@@ -1,4 +1,7 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { getSavedUnits, saveUnits } from "../lib/units"
+import { getSavedBarbell } from "../lib/barbell"
+import { getRemovedPlates } from "../lib/plates"
 import Header from "../components/Header"
 import Footer from "../components/Footer"
 import Plate from "../components/Plate"
@@ -37,6 +40,35 @@ export default function Calculator() {
     // Undo button
     const [undo, setUndo] = useState(false)
 
+    // plates the user's gym doesn't have (from Settings), per unit
+    const [removedPlates, setRemovedPlates] = useState({ lb: [], kg: [] })
+    const units = isPounds ? "lb" : "kg"
+
+    // only the plates the user has
+    const available = (plates) =>
+        plates.filter((plate) => !removedPlates[units].includes(plate.weight))
+
+    // the preferred barbell from Settings goes straight on the bar
+    const selectPreferredBarbell = (unit) => {
+        const preferred = getSavedBarbell(unit)
+        if (preferred !== null) {
+            setWeight(preferred)
+            setBarbell(true)
+            setBarbellWeight(preferred)
+        }
+    }
+
+    // start with the saved settings, read once in the browser
+    useEffect(() => {
+        const savedUnits = getSavedUnits() || "lb"
+        setIsPounds(savedUnits === "lb")
+        setRemovedPlates({
+            lb: getRemovedPlates("lb"),
+            kg: getRemovedPlates("kg"),
+        })
+        selectPreferredBarbell(savedUnits)
+    }, [])
+
     // functions
     const addWeight = (plate) => {
         if (!barbell) {
@@ -64,10 +96,13 @@ export default function Calculator() {
         ])
     }
 
-    const addBarbellWeight = (barbellWeight) => {
-        setWeight(weight + barbellWeight)
+    // pick a bar, or swap to a different one: any plates stay on and
+    // the total changes by the difference between the bars
+    const addBarbellWeight = (bar) => {
+        const oldBar = barbell ? barbellWeight : 0
+        setWeight(weight - oldBar + bar)
         setBarbell(true)
-        setBarbellWeight(barbellWeight)
+        setBarbellWeight(bar)
     }
 
     // Add undo btn functionality:
@@ -103,17 +138,22 @@ export default function Calculator() {
         }
     }
 
-    const resetEverything = () => {
+    // clear the bar, then put the preferred barbell (if any) back on.
+    // unit is passed when switching units, since isPounds isn't updated yet
+    const resetEverything = (unit = units) => {
         setReset(true)
         setWeight(0)
         setBarbell(false)
         setPlatesOnBarbellRight([])
         setPlatesOnBarbellLeft([])
+        selectPreferredBarbell(unit)
     }
 
     const switchUnits = (boolean) => {
-        resetEverything()
+        const unit = boolean ? "lb" : "kg"
+        resetEverything(unit)
         setIsPounds(boolean)
+        saveUnits(unit)
     }
 
     return (
@@ -187,8 +227,8 @@ export default function Calculator() {
                                         value="lb"
                                         id="lb"
                                         name="unit"
-                                        defaultChecked
-                                        onClick={() => switchUnits(true)}
+                                        checked={isPounds}
+                                        onChange={() => switchUnits(true)}
                                     />
                                     <label htmlFor="lb">lb</label>
 
@@ -197,7 +237,8 @@ export default function Calculator() {
                                         value="kg"
                                         id="kg"
                                         name="unit"
-                                        onClick={() => switchUnits(false)}
+                                        checked={!isPounds}
+                                        onChange={() => switchUnits(false)}
                                     />
                                     <label htmlFor="kg">kg</label>
                                 </div>
@@ -215,34 +256,32 @@ export default function Calculator() {
                                 >
                                     {isPounds
                                         ? weightData.barbells.lbBarbells.map(
-                                              (barbellWeight, index) => (
+                                              (bar, index) => (
                                                   <BarbellButton
-                                                      weightNum={barbellWeight}
+                                                      weightNum={bar}
                                                       onPress={() => {
-                                                          addBarbellWeight(
-                                                              barbellWeight
-                                                          )
+                                                          addBarbellWeight(bar)
                                                       }}
-                                                      disableBarbell={barbell}
-                                                      reset={reset}
-                                                      setReset={setReset}
+                                                      selected={
+                                                          barbell &&
+                                                          barbellWeight === bar
+                                                      }
                                                       key={index}
                                                       unit={"lb"}
                                                   />
                                               )
                                           )
                                         : weightData.barbells.kgBarbells.map(
-                                              (barbellWeight, index) => (
+                                              (bar, index) => (
                                                   <BarbellButton
-                                                      weightNum={barbellWeight}
+                                                      weightNum={bar}
                                                       onPress={() => {
-                                                          addBarbellWeight(
-                                                              barbellWeight
-                                                          )
+                                                          addBarbellWeight(bar)
                                                       }}
-                                                      disableBarbell={barbell}
-                                                      reset={reset}
-                                                      setReset={setReset}
+                                                      selected={
+                                                          barbell &&
+                                                          barbellWeight === bar
+                                                      }
                                                       key={index}
                                                       unit={"kg"}
                                                   />
@@ -259,86 +298,86 @@ export default function Calculator() {
                         <h2 className="label">Plates</h2>
                         <div className="large-plates">
                             {isPounds
-                                ? weightData.plates.lbLargePlates.map(
-                                      (plate, index) => (
-                                          <Plate
-                                              plateSize={plate.size}
-                                              plateColor={plate.color}
-                                              weightNum={plate.weight}
-                                              onPress={() => addWeight(plate)}
-                                              barbellSelected={barbell}
-                                              reset={reset}
-                                              setReset={setReset}
-                                              undo={undo}
-                                              setUndo={setUndo}
-                                              lastPlateAdded={lastPlateAdded}
-                                              key={index}
-                                              type={plate.size}
-                                              unit={"lb"}
-                                          />
-                                      )
-                                  )
-                                : weightData.plates.kgLargePlates.map(
-                                      (plate, index) => (
-                                          <Plate
-                                              plateSize={plate.size}
-                                              plateColor={plate.color}
-                                              weightNum={plate.weight}
-                                              onPress={() => addWeight(plate)}
-                                              barbellSelected={barbell}
-                                              reset={reset}
-                                              setReset={setReset}
-                                              undo={undo}
-                                              setUndo={setUndo}
-                                              lastPlateAdded={lastPlateAdded}
-                                              key={index}
-                                              type={plate.type}
-                                              unit={"kg"}
-                                          />
-                                      )
-                                  )}
+                                ? available(
+                                      weightData.plates.lbLargePlates
+                                  ).map((plate, index) => (
+                                      <Plate
+                                          plateSize={plate.size}
+                                          plateColor={plate.color}
+                                          weightNum={plate.weight}
+                                          onPress={() => addWeight(plate)}
+                                          barbellSelected={barbell}
+                                          reset={reset}
+                                          setReset={setReset}
+                                          undo={undo}
+                                          setUndo={setUndo}
+                                          lastPlateAdded={lastPlateAdded}
+                                          key={index}
+                                          type={plate.size}
+                                          unit={"lb"}
+                                      />
+                                  ))
+                                : available(
+                                      weightData.plates.kgLargePlates
+                                  ).map((plate, index) => (
+                                      <Plate
+                                          plateSize={plate.size}
+                                          plateColor={plate.color}
+                                          weightNum={plate.weight}
+                                          onPress={() => addWeight(plate)}
+                                          barbellSelected={barbell}
+                                          reset={reset}
+                                          setReset={setReset}
+                                          undo={undo}
+                                          setUndo={setUndo}
+                                          lastPlateAdded={lastPlateAdded}
+                                          key={index}
+                                          type={plate.type}
+                                          unit={"kg"}
+                                      />
+                                  ))}
                         </div>
 
                         <div className="small-plates">
                             {isPounds
-                                ? weightData.plates.lbSmallPlates.map(
-                                      (plate, index) => (
-                                          <Plate
-                                              plateSize={plate.size}
-                                              plateColor={plate.color}
-                                              weightNum={plate.weight}
-                                              onPress={() => addWeight(plate)}
-                                              barbellSelected={barbell}
-                                              reset={reset}
-                                              setReset={setReset}
-                                              undo={undo}
-                                              setUndo={setUndo}
-                                              lastPlateAdded={lastPlateAdded}
-                                              key={index}
-                                              type={plate.type}
-                                              unit={"lb"}
-                                          />
-                                      )
-                                  )
-                                : weightData.plates.kgSmallPlates.map(
-                                      (plate, index) => (
-                                          <Plate
-                                              plateSize={plate.size}
-                                              plateColor={plate.color}
-                                              weightNum={plate.weight}
-                                              onPress={() => addWeight(plate)}
-                                              barbellSelected={barbell}
-                                              reset={reset}
-                                              setReset={setReset}
-                                              undo={undo}
-                                              setUndo={setUndo}
-                                              lastPlateAdded={lastPlateAdded}
-                                              key={index}
-                                              type={plate.type}
-                                              unit={"kg"}
-                                          />
-                                      )
-                                  )}
+                                ? available(
+                                      weightData.plates.lbSmallPlates
+                                  ).map((plate, index) => (
+                                      <Plate
+                                          plateSize={plate.size}
+                                          plateColor={plate.color}
+                                          weightNum={plate.weight}
+                                          onPress={() => addWeight(plate)}
+                                          barbellSelected={barbell}
+                                          reset={reset}
+                                          setReset={setReset}
+                                          undo={undo}
+                                          setUndo={setUndo}
+                                          lastPlateAdded={lastPlateAdded}
+                                          key={index}
+                                          type={plate.type}
+                                          unit={"lb"}
+                                      />
+                                  ))
+                                : available(
+                                      weightData.plates.kgSmallPlates
+                                  ).map((plate, index) => (
+                                      <Plate
+                                          plateSize={plate.size}
+                                          plateColor={plate.color}
+                                          weightNum={plate.weight}
+                                          onPress={() => addWeight(plate)}
+                                          barbellSelected={barbell}
+                                          reset={reset}
+                                          setReset={setReset}
+                                          undo={undo}
+                                          setUndo={setUndo}
+                                          lastPlateAdded={lastPlateAdded}
+                                          key={index}
+                                          type={plate.type}
+                                          unit={"kg"}
+                                      />
+                                  ))}
                         </div>
                     </Container>
                 </section>
