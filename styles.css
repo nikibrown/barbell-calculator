@@ -178,6 +178,40 @@ main {
     transition: filter 0.2s ease;
 }
 
+.animated-arrow {
+    position: relative;
+}
+
+/* A pink arrow up and to the left of the button, pointing at it */
+.animated-arrow::before {
+    content: "";
+    position: absolute;
+    right: calc(100% - 4px);
+    bottom: calc(100% - 12px);
+    width: 30px;
+    height: 20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' fill='none' stroke='%23ff4fa3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4 L25 14'/%3E%3Cpath d='M17 16 L25 14 L20 7'/%3E%3C/svg%3E")
+        no-repeat center / contain;
+    pointer-events: none;
+}
+
+/* Nudge it toward the button and back. Inside no-preference because the
+   reduced-motion rule's * selector doesn't reach ::before. */
+@media (prefers-reduced-motion: no-preference) {
+    .animated-arrow::before {
+        animation: arrow-nudge 0.9s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes arrow-nudge {
+    from {
+        transform: translate(-4px, -2px);
+    }
+    to {
+        transform: translate(5px, 2px);
+    }
+}
+
 .icon-button:hover {
     filter: brightness(1.1);
 }

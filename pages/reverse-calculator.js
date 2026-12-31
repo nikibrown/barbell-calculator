@@ -456,7 +456,7 @@ export default function ReverseCalculator() {
                                 reverseCalculateBarbellWeights(totalWeight)
                             }}
                         />
-                        <div className="percent-slider">
+                        <div className="percent-slider animated-arrow">
                             <div className="percent-slider__head">
                                 <label
                                     className="label"

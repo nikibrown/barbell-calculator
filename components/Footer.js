@@ -65,7 +65,7 @@ export default function Footer({ link }) {
                 <div className="site-footer__actions">
                     <Link
                         href="/settings"
-                        className="icon-button"
+                        className="icon-button animated-arrow"
                         aria-label="Settings"
                     >
                         <SettingsIcon />
