@@ -26,7 +26,7 @@ export default function FeedbackBanner() {
                 aria-expanded={open}
                 onClick={() => setOpen(true)}
             >
-                Have a second? We would love your feedback!
+                Have a second? I would love your feedback!
                 <span aria-hidden="true">&rarr;</span>
             </button>
 
