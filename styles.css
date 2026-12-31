@@ -53,7 +53,7 @@
         --bg: #22323d;
         --surface: #172530;
         --panel: #2c3f4c;
-    --overlay: rgba(8, 14, 18, 0.65);
+        --overlay: rgba(8, 14, 18, 0.65);
         --text: #f2efe9;
         --focus: #f2efe9;
         --active: #5e7686;
@@ -196,6 +196,12 @@ main {
     max-width: 30rem;
     margin: 0 auto;
     padding: clamp(8px, calc(8px + var(--extra-height) * 0.032), 16px) 16px;
+}
+
+/* keeps a two-button header's title centered (settings page) */
+.site-header__spacer {
+    flex: none;
+    width: 44px;
 }
 
 .site-header h1 {
@@ -427,22 +433,74 @@ main {
     outline-offset: 2px;
 }
 
-/* Barbell buttons lock after one is picked (until reset). */
 .barbell-button-wrapper {
     flex: 1;
     display: flex;
 }
 
-.barbell-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-}
-
-.barbell-button.selected:disabled {
+/* the picked bar; tap another one to swap */
+.barbell-button.selected {
     background: var(--active);
     color: var(--active-text);
     font-weight: 700;
     opacity: 1;
+}
+
+.barbell-button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* ---------- Settings page ---------- */
+
+/* sections stack with an even gap below the header */
+.settings-page main {
+    gap: 24px;
+    padding: 20px 0 24px;
+}
+
+/* theme toggle: icon + word in each option */
+.settings-page .theme-section label {
+    gap: 8px;
+}
+
+.settings-hint {
+    margin: 0 0 10px;
+    font-size: 14px;
+}
+
+/* A plate the gym doesn't have: faded, with a line through it */
+.plate-button--removed {
+    opacity: 0.3;
+}
+
+.plate-button--removed::after {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 50%;
+    border-top: 3px solid currentColor;
+    transform: rotate(-12deg);
+}
+
+/* the last plate can't be removed, so don't make it look tappable */
+.plate-button[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+.plate-button[aria-disabled="true"]:active {
+    transform: none;
+}
+
+.text-button {
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 /* ---------- Plate buttons ---------- */
@@ -479,9 +537,7 @@ main {
     border: 0;
     border-radius: 16px;
     font-weight: 700;
-    transition:
-        transform 0.1s ease,
-        filter 0.2s ease;
+    transition: transform 0.1s ease, filter 0.2s ease;
 }
 
 .plate-button:hover {
@@ -562,7 +618,7 @@ main {
     box-shadow: inset 0 0 0 2px var(--active);
 }
 
-/* Weight field + % button */
+/* Weight field */
 .weight-row {
     display: flex;
     gap: 12px;
@@ -571,57 +627,6 @@ main {
 .weight-row .field {
     flex: 1;
     min-width: 0;
-}
-
-.percent-toggle {
-    flex: none;
-    width: clamp(52px, calc(52px + var(--extra-height) * 0.048), 64px);
-    height: clamp(52px, calc(52px + var(--extra-height) * 0.048), 64px);
-    border: 0;
-    border-radius: 14px;
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: inset 0 0 0 2px var(--active);
-    font: inherit;
-    font-size: 28px;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-.percent-toggle[aria-pressed="true"] {
-    background: var(--active);
-    color: var(--active-text);
-}
-
-/* off until a barbell is picked and a weight entered */
-.percent-toggle:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-}
-
-/* Percent slider, shown when the % button is on.
-   It always keeps its space, so turning it on or off moves nothing else
-   on the screen: it only fades and slides down a little into place.
-   visibility keeps it out of the tab order and away from screen readers
-   while it's off, and waits for the fade out to finish. */
-.percent-slider {
-    opacity: 0;
-    transform: translateY(-8px);
-    visibility: hidden;
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease,
-        visibility 0s linear 0.2s;
-}
-
-.percent-slider[data-open="true"] {
-    opacity: 1;
-    transform: none;
-    visibility: visible;
-    transition:
-        opacity 0.25s ease-out,
-        transform 0.25s ease-out,
-        visibility 0s;
 }
 
 .percent-slider__head {
@@ -720,7 +725,6 @@ main {
 }
 
 .field:focus-within,
-.percent-toggle:focus-visible,
 .percent-slider input[type="range"]:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
@@ -1030,12 +1034,8 @@ main {
     .theme-transition *,
     .theme-transition *::before,
     .theme-transition *::after {
-        transition:
-            background-color 0.2s ease,
-            color 0.2s ease,
-            border-color 0.2s ease,
-            fill 0.2s ease,
-            stroke 0.2s ease !important;
+        transition: background-color 0.2s ease, color 0.2s ease,
+            border-color 0.2s ease, fill 0.2s ease, stroke 0.2s ease !important;
     }
 }
 
